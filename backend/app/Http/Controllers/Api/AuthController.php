@@ -65,13 +65,13 @@ class AuthController extends Controller
 
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
-        $status = Password::sendResetLink($request->only('email'));
+        // Always return the same response whether or not the e-mail is registered,
+        // so this endpoint can't be used to enumerate valid accounts. Genuine
+        // failures (e.g. mail transport down) are logged by the framework but
+        // still surfaced to the user as a generic success message.
+        Password::sendResetLink($request->only('email'));
 
-        if ($status !== Password::RESET_LINK_SENT) {
-            return response()->json(['message' => 'Não foi possível enviar o link de recuperação.'], 400);
-        }
-
-        return response()->json(['message' => 'Link de recuperação enviado.']);
+        return response()->json(['message' => 'Se o e-mail existir em nossa base, um link de recuperação foi enviado.']);
     }
 
     public function resetPassword(ResetPasswordRequest $request): JsonResponse

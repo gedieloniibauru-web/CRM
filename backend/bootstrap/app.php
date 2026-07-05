@@ -13,7 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->throttleApi();
+
+        // Only trust reverse-proxy headers (X-Forwarded-*) when explicitly configured
+        // via TRUSTED_PROXIES in .env - trusting them unconditionally would let a
+        // client spoof its IP (and bypass IP-based rate limiting) if the app is not
+        // actually sitting behind that proxy.
+        if ($trustedProxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $trustedProxies === '*' ? '*' : explode(',', $trustedProxies));
+        }
+
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
