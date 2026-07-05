@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "C:\\PHP\\php.exe",
+      "runtimeArgs": ["artisan", "serve"],
+      "cwd": "C:\\Users\\gedie\\OneDrive\\Documentos\\Claude_Code\\CRM\\backend",
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "C:\\Program Files\\nodejs\\node.exe",
+      "runtimeArgs": ["node_modules/vite/bin/vite.js"],
+      "cwd": "C:\\Users\\gedie\\OneDrive\\Documentos\\Claude_Code\\CRM\\frontend",
+      "port": 5173
+    }
+  ]
+}

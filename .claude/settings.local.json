@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(winget search PHP.PHP 2>&1)",
+      "PowerShell(winget search Composer.Composer 2>&1)",
+      "PowerShell(winget search OpenJS.NodeJS 2>&1)",
+      "PowerShell(winget search Oracle.MySQL 2>&1)",
+      "PowerShell(\"---COMPOSER---\")",
+      "PowerShell(\"---NODE---\")",
+      "PowerShell(\"---MYSQL---\")",
+      "PowerShell(winget search Composer 2>&1)",
+      "PowerShell(winget search \"Node.js LTS\" 2>&1)",
+      "PowerShell(\"---NODE LTS---\")",
+      "PowerShell(winget search composer --source winget 2>&1)",
+      "PowerShell(winget show Composer.Composer 2>&1)",
+      "PowerShell(\"---exact id test---\")",
+      "PowerShell(winget search NodeJS 2>&1)",
+      "PowerShell(winget install --id PHP.PHP.8.3 -e --accept-package-agreements --accept-source-agreements --silent 2>&1)",
+      "PowerShell(winget install --id PHP.PHP.8.4 -e --accept-package-agreements --accept-source-agreements --silent 2>&1)",
+      "Bash(attrib \"C:\\\\Users\\\\gedie\\\\OneDrive\\\\Documentos\\\\Claude_Code\\\\CRM\\\\backend\\\\bootstrap\\\\cache\")"
+    ]
+  }
+}
