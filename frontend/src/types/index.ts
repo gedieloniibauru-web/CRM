@@ -1,0 +1,56 @@
+export interface User {
+  id: number
+  name: string
+  email: string
+  active: boolean
+  roles: string[]
+  created_at: string
+}
+
+export interface Client {
+  id: number
+  owner_id: number
+  owner?: User
+  name: string
+  company_name: string | null
+  email: string | null
+  phone: string | null
+  document: string | null
+  address: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PipelineStage {
+  id: number
+  name: string
+  order: number
+  type: 'open' | 'won' | 'lost'
+}
+
+export interface Opportunity {
+  id: number
+  client_id: number
+  client?: Client
+  stage_id: number
+  stage?: PipelineStage
+  owner_id: number
+  owner?: User
+  title: string
+  origin: string | null
+  estimated_value: string
+  status: 'open' | 'won' | 'lost'
+  closed_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PaginatedResponse<T> {
+  data: T[]
+  meta: {
+    current_page: number
+    last_page: number
+    per_page: number
+    total: number
+  }
+}
