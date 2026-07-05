@@ -8,6 +8,7 @@ const navItems = [
   { to: '/pipeline', label: 'Funil' },
   { to: '/clients', label: 'Clientes' },
   { to: '/leads', label: 'Leads' },
+  { to: '/invoices', label: 'Faturas' },
 ]
 
 export function AppLayout({ children }: { children: ReactNode }) {

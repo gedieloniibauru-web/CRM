@@ -2,11 +2,19 @@ interface ConfirmDialogProps {
   open: boolean
   title: string
   message: string
+  confirmLabel?: string
   onConfirm: () => void
   onCancel: () => void
 }
 
-export function ConfirmDialog({ open, title, message, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  open,
+  title,
+  message,
+  confirmLabel = 'Excluir',
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
   if (!open) return null
 
   return (
@@ -25,7 +33,7 @@ export function ConfirmDialog({ open, title, message, onConfirm, onCancel }: Con
             onClick={onConfirm}
             className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
           >
-            Excluir
+            {confirmLabel}
           </button>
         </div>
       </div>

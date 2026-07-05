@@ -58,6 +58,29 @@ export interface Interaction {
   created_at: string
 }
 
+export interface PaymentTransaction {
+  id: number
+  gateway: string
+  gateway_payment_id: string | null
+  status: string
+  created_at: string
+}
+
+export interface Invoice {
+  id: number
+  client_id: number
+  client?: Client
+  opportunity_id: number | null
+  opportunity?: Opportunity | null
+  amount: string
+  due_date: string
+  status: 'pending' | 'paid' | 'overdue' | 'cancelled'
+  payment_method: string | null
+  paid_at: string | null
+  payment_transactions?: PaymentTransaction[]
+  created_at: string
+}
+
 export interface PaginatedResponse<T> {
   data: T[]
   meta: {

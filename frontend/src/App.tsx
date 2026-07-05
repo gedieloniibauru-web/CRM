@@ -13,6 +13,8 @@ import { OpportunitiesListPage } from './features/opportunities/OpportunitiesLis
 import { OpportunityFormPage } from './features/opportunities/OpportunityFormPage'
 import { KanbanBoardPage } from './features/opportunities/KanbanBoardPage'
 import { PipelineStagesPage } from './features/pipeline/PipelineStagesPage'
+import { InvoicesListPage } from './features/invoices/InvoicesListPage'
+import { InvoiceFormPage } from './features/invoices/InvoiceFormPage'
 
 function App() {
   return (
@@ -38,6 +40,9 @@ function App() {
                 <Route path="/leads" element={<OpportunitiesListPage />} />
                 <Route path="/leads/new" element={<OpportunityFormPage />} />
                 <Route path="/leads/:id/edit" element={<OpportunityFormPage />} />
+                <Route path="/invoices" element={<InvoicesListPage />} />
+                <Route path="/invoices/new" element={<InvoiceFormPage />} />
+                <Route path="/invoices/:id/edit" element={<InvoiceFormPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </AppLayout>

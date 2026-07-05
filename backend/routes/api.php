@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\InteractionController;
+use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\MercadoPagoWebhookController;
 use App\Http\Controllers\Api\OpportunityController;
 use App\Http\Controllers\Api\PipelineStageController;
 use App\Http\Controllers\Api\UserController;
@@ -16,6 +18,8 @@ Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
 Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
+
+Route::post('/webhooks/mercadopago', [MercadoPagoWebhookController::class, 'handle']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -37,4 +41,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/interactions', [InteractionController::class, 'store']);
     Route::put('/interactions/{interaction}', [InteractionController::class, 'update']);
     Route::delete('/interactions/{interaction}', [InteractionController::class, 'destroy']);
+
+    Route::post('/invoices/{invoice}/checkout', [InvoiceController::class, 'checkout']);
+    Route::patch('/invoices/{invoice}/cancel', [InvoiceController::class, 'cancel']);
+    Route::apiResource('invoices', InvoiceController::class);
 });
