@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\MoveOpportunityStageRequest;
 use App\Http\Requests\OpportunityRequest;
 use App\Http\Resources\OpportunityResource;
 use App\Models\Opportunity;
+use App\Models\PipelineStage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class OpportunityController extends Controller
 {
@@ -41,7 +44,10 @@ class OpportunityController extends Controller
     {
         $this->authorize('create', Opportunity::class);
 
-        $opportunity = Opportunity::create($request->validated());
+        $data = $request->validated();
+        $data = array_merge($data, $this->syncStatusFromStage((int) $data['stage_id']));
+
+        $opportunity = Opportunity::create($data);
 
         return new OpportunityResource($opportunity->load(['client', 'stage', 'owner']));
     }
@@ -57,7 +63,19 @@ class OpportunityController extends Controller
     {
         $this->authorize('update', $opportunity);
 
-        $opportunity->update($request->validated());
+        $data = $request->validated();
+        $data = array_merge($data, $this->syncStatusFromStage((int) $data['stage_id']));
+
+        $opportunity->update($data);
+
+        return new OpportunityResource($opportunity->load(['client', 'stage', 'owner']));
+    }
+
+    public function moveStage(MoveOpportunityStageRequest $request, Opportunity $opportunity)
+    {
+        $this->authorize('update', $opportunity);
+
+        $opportunity->update($this->syncStatusFromStage($request->integer('stage_id')));
 
         return new OpportunityResource($opportunity->load(['client', 'stage', 'owner']));
     }
@@ -69,5 +87,21 @@ class OpportunityController extends Controller
         $opportunity->delete();
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Keep status/closed_at in sync with the type of the stage being moved to.
+     *
+     * @return array<string, mixed>
+     */
+    private function syncStatusFromStage(int $stageId): array
+    {
+        $stage = PipelineStage::findOrFail($stageId);
+
+        return [
+            'stage_id' => $stage->id,
+            'status' => $stage->type,
+            'closed_at' => $stage->type === 'open' ? null : Carbon::now(),
+        ];
     }
 }

@@ -45,6 +45,19 @@ export interface Opportunity {
   updated_at: string
 }
 
+export interface Interaction {
+  id: number
+  client_id: number
+  opportunity_id: number | null
+  opportunity?: Opportunity | null
+  user_id: number
+  user?: User
+  type: 'email' | 'call' | 'meeting' | 'note'
+  description: string
+  occurred_at: string
+  created_at: string
+}
+
 export interface PaginatedResponse<T> {
   data: T[]
   meta: {

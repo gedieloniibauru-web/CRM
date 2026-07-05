@@ -5,6 +5,7 @@ import { logout as logoutRequest } from '../features/auth/api'
 
 const navItems = [
   { to: '/', label: 'Dashboard', end: true },
+  { to: '/pipeline', label: 'Funil' },
   { to: '/clients', label: 'Clientes' },
   { to: '/leads', label: 'Leads' },
 ]

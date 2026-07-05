@@ -8,8 +8,11 @@ import { ResetPasswordPage } from './features/auth/ResetPasswordPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { ClientsListPage } from './features/clients/ClientsListPage'
 import { ClientFormPage } from './features/clients/ClientFormPage'
+import { ClientDetailPage } from './features/clients/ClientDetailPage'
 import { OpportunitiesListPage } from './features/opportunities/OpportunitiesListPage'
 import { OpportunityFormPage } from './features/opportunities/OpportunityFormPage'
+import { KanbanBoardPage } from './features/opportunities/KanbanBoardPage'
+import { PipelineStagesPage } from './features/pipeline/PipelineStagesPage'
 
 function App() {
   return (
@@ -26,8 +29,11 @@ function App() {
             <AppLayout>
               <Routes>
                 <Route path="/" element={<DashboardPage />} />
+                <Route path="/pipeline" element={<KanbanBoardPage />} />
+                <Route path="/pipeline/stages" element={<PipelineStagesPage />} />
                 <Route path="/clients" element={<ClientsListPage />} />
                 <Route path="/clients/new" element={<ClientFormPage />} />
+                <Route path="/clients/:id" element={<ClientDetailPage />} />
                 <Route path="/clients/:id/edit" element={<ClientFormPage />} />
                 <Route path="/leads" element={<OpportunitiesListPage />} />
                 <Route path="/leads/new" element={<OpportunityFormPage />} />

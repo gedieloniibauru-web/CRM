@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClientController;
+use App\Http\Controllers\Api\InteractionController;
 use App\Http\Controllers\Api\OpportunityController;
 use App\Http\Controllers\Api\PipelineStageController;
 use App\Http\Controllers\Api\UserController;
@@ -21,8 +22,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
 
     Route::get('/users', [UserController::class, 'index']);
+
     Route::get('/pipeline-stages', [PipelineStageController::class, 'index']);
+    Route::post('/pipeline-stages', [PipelineStageController::class, 'store']);
+    Route::put('/pipeline-stages/{pipelineStage}', [PipelineStageController::class, 'update']);
+    Route::delete('/pipeline-stages/{pipelineStage}', [PipelineStageController::class, 'destroy']);
 
     Route::apiResource('clients', ClientController::class);
+
+    Route::patch('/opportunities/{opportunity}/move-stage', [OpportunityController::class, 'moveStage']);
     Route::apiResource('opportunities', OpportunityController::class);
+
+    Route::get('/interactions', [InteractionController::class, 'index']);
+    Route::post('/interactions', [InteractionController::class, 'store']);
+    Route::put('/interactions/{interaction}', [InteractionController::class, 'update']);
+    Route::delete('/interactions/{interaction}', [InteractionController::class, 'destroy']);
 });

@@ -3,7 +3,10 @@ import {
   createOpportunity,
   deleteOpportunity,
   getOpportunity,
+  listAllOpportunitiesForBoard,
   listOpportunities,
+  listOpportunitiesByClient,
+  moveOpportunityStage,
   updateOpportunity,
   type OpportunityPayload,
 } from './api'
@@ -12,6 +15,21 @@ export function useOpportunities(search: string, page: number) {
   return useQuery({
     queryKey: ['opportunities', search, page],
     queryFn: () => listOpportunities({ search: search || undefined, page }),
+  })
+}
+
+export function useOpportunitiesForBoard() {
+  return useQuery({
+    queryKey: ['opportunities', 'board'],
+    queryFn: listAllOpportunitiesForBoard,
+  })
+}
+
+export function useOpportunitiesByClient(clientId: number) {
+  return useQuery({
+    queryKey: ['opportunities', 'by-client', clientId],
+    queryFn: () => listOpportunitiesByClient(clientId),
+    enabled: !!clientId,
   })
 }
 
@@ -43,6 +61,15 @@ export function useDeleteOpportunity() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => deleteOpportunity(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['opportunities'] }),
+  })
+}
+
+export function useMoveOpportunityStage() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, stageId }: { id: number; stageId: number }) =>
+      moveOpportunityStage(id, stageId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['opportunities'] }),
   })
 }

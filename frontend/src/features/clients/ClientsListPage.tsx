@@ -68,7 +68,11 @@ export function ClientsListPage() {
             )}
             {data?.data.map((client) => (
               <tr key={client.id} className="border-t border-slate-100">
-                <td className="px-4 py-2">{client.name}</td>
+                <td className="px-4 py-2">
+                  <Link to={`/clients/${client.id}`} className="text-slate-900 hover:underline">
+                    {client.name}
+                  </Link>
+                </td>
                 <td className="px-4 py-2">{client.company_name}</td>
                 <td className="px-4 py-2">{client.email}</td>
                 <td className="px-4 py-2">{client.owner?.name}</td>

@@ -17,7 +17,6 @@ const schema = z.object({
   title: z.string().min(1, 'Informe o título'),
   origin: z.string().optional(),
   estimated_value: z.coerce.number().min(0, 'Valor inválido'),
-  status: z.enum(['open', 'won', 'lost']),
 })
 
 type FormData = z.infer<typeof schema>
@@ -42,7 +41,7 @@ export function OpportunityFormPage() {
     formState: { errors },
   } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { owner_id: currentUser?.id, status: 'open', estimated_value: 0 },
+    defaultValues: { owner_id: currentUser?.id, estimated_value: 0 },
   })
 
   useEffect(() => {
@@ -54,7 +53,6 @@ export function OpportunityFormPage() {
         title: opportunity.title,
         origin: opportunity.origin ?? '',
         estimated_value: Number(opportunity.estimated_value),
-        status: opportunity.status,
       })
     }
   }, [opportunity, reset])
@@ -118,21 +116,6 @@ export function OpportunityFormPage() {
           error={errors.estimated_value}
           {...register('estimated_value')}
         />
-
-        <div className="mb-4">
-          <label htmlFor="status" className="block text-sm font-medium text-slate-700 mb-1">
-            Status
-          </label>
-          <select
-            id="status"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-            {...register('status')}
-          >
-            <option value="open">Aberta</option>
-            <option value="won">Ganha</option>
-            <option value="lost">Perdida</option>
-          </select>
-        </div>
 
         <div className="mb-4">
           <label htmlFor="owner_id" className="block text-sm font-medium text-slate-700 mb-1">

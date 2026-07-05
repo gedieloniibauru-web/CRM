@@ -25,8 +25,6 @@ class OpportunityRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'origin' => ['nullable', 'string', 'max:255'],
             'estimated_value' => ['required', 'numeric', 'min:0'],
-            'status' => ['required', Rule::in(['open', 'won', 'lost'])],
-            'closed_at' => ['nullable', 'date'],
         ];
     }
 }
