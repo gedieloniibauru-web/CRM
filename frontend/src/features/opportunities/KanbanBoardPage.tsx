@@ -1,5 +1,7 @@
 import { DndContext, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
 import { Link } from 'react-router-dom'
+import { List, Settings2 } from 'lucide-react'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { usePipelineStages } from '../pipeline/hooks'
 import { useOpportunitiesForBoard, useMoveOpportunityStage } from './hooks'
 import { KanbanColumn } from './KanbanColumn'
@@ -33,24 +35,35 @@ export function KanbanBoardPage() {
   }
 
   if (loadingStages || loadingOpportunities) {
-    return <p className="text-slate-500">Carregando funil...</p>
+    return <p className="text-sm text-ink-400">Carregando funil...</p>
   }
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-slate-900">Funil de vendas</h1>
-        <div className="flex items-center gap-4">
-          <Link to="/leads" className="text-sm text-slate-600 hover:underline">
-            Ver como lista
-          </Link>
-          {canManageStages && (
-            <Link to="/pipeline/stages" className="text-sm text-slate-600 hover:underline">
-              Gerenciar estágios
+      <PageHeader
+        title="Funil de vendas"
+        description="Arraste os cards entre as etapas conforme o negócio avança."
+        actions={
+          <>
+            <Link
+              to="/leads"
+              className="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-brand-700"
+            >
+              <List className="h-4 w-4" />
+              Ver como lista
             </Link>
-          )}
-        </div>
-      </div>
+            {canManageStages && (
+              <Link
+                to="/pipeline/stages"
+                className="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-brand-700"
+              >
+                <Settings2 className="h-4 w-4" />
+                Gerenciar estágios
+              </Link>
+            )}
+          </>
+        }
+      />
 
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         <div className="flex gap-4 overflow-x-auto pb-4">

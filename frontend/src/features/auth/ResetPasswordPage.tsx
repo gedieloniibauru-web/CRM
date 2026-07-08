@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { AuthLayout } from '../../components/AuthLayout'
 import { TextField } from '../../components/TextField'
+import { Button } from '../../components/ui/Button'
 import { resetPassword } from './api'
 
 const schema = z
@@ -55,16 +56,12 @@ export function ResetPasswordPage() {
         {mutation.isError && (
           <p className="mb-4 text-sm text-red-600">Token inválido ou expirado.</p>
         )}
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="w-full rounded-md bg-slate-900 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-        >
+        <Button type="submit" disabled={mutation.isPending} className="w-full">
           {mutation.isPending ? 'Salvando...' : 'Redefinir senha'}
-        </button>
+        </Button>
       </form>
-      <div className="mt-4 text-center text-sm text-slate-600">
-        <Link to="/login" className="hover:underline">
+      <div className="mt-5 text-center text-sm text-ink-500">
+        <Link to="/login" className="hover:text-brand-700 hover:underline">
           Voltar ao login
         </Link>
       </div>

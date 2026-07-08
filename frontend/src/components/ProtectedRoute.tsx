@@ -25,7 +25,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   }
 
   if (!user && isLoading) {
-    return <div className="flex min-h-screen items-center justify-center text-slate-500">Carregando...</div>
+    return <div className="flex min-h-screen items-center justify-center text-ink-400">Carregando...</div>
   }
 
   if (!user && isError) {

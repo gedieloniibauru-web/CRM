@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ChevronLeft, ChevronRight, CreditCard, Plus, Receipt } from 'lucide-react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { Badge } from '../../components/ui/Badge'
+import { Button } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
+import { LinkButton } from '../../components/ui/LinkButton'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useCancelInvoice, useCheckoutInvoice, useDeleteInvoice, useInvoices } from './hooks'
 
 const statusLabels: Record<string, string> = {
@@ -10,11 +16,11 @@ const statusLabels: Record<string, string> = {
   cancelled: 'Cancelada',
 }
 
-const statusClasses: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  paid: 'bg-green-100 text-green-800',
-  overdue: 'bg-red-100 text-red-800',
-  cancelled: 'bg-slate-200 text-slate-600',
+const statusTone: Record<string, 'amber' | 'green' | 'red' | 'gray'> = {
+  pending: 'amber',
+  paid: 'green',
+  overdue: 'red',
+  cancelled: 'gray',
 }
 
 export function InvoicesListPage() {
@@ -60,18 +66,18 @@ export function InvoicesListPage() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-slate-900">Faturas</h1>
-        <Link
-          to="/invoices/new"
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-        >
-          Nova fatura
-        </Link>
-      </div>
+      <PageHeader
+        title="Faturas"
+        description="Cobranças geradas para os seus clientes."
+        actions={
+          <LinkButton to="/invoices/new" icon={<Plus className="h-4 w-4" />}>
+            Nova fatura
+          </LinkButton>
+        }
+      />
 
       {checkoutError && (
-        <p className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {checkoutError}
         </p>
       )}
@@ -82,7 +88,7 @@ export function InvoicesListPage() {
           setStatus(e.target.value)
           setPage(1)
         }}
-        className="mb-4 rounded-md border border-slate-300 px-3 py-2 text-sm"
+        className="mb-4 rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm text-ink-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
       >
         <option value="">Todos os status</option>
         <option value="pending">Pendente</option>
@@ -91,107 +97,110 @@ export function InvoicesListPage() {
         <option value="cancelled">Cancelada</option>
       </select>
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-50 text-left text-slate-500">
-            <tr>
-              <th className="px-4 py-2 font-medium">Cliente</th>
-              <th className="px-4 py-2 font-medium">Valor</th>
-              <th className="px-4 py-2 font-medium">Vencimento</th>
-              <th className="px-4 py-2 font-medium">Status</th>
-              <th className="px-4 py-2"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading && (
+      <Card className="overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-ink-50 text-left text-xs font-medium uppercase tracking-wide text-ink-500">
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-slate-400">
-                  Carregando...
-                </td>
+                <th className="px-4 py-3">Cliente</th>
+                <th className="px-4 py-3">Valor</th>
+                <th className="px-4 py-3">Vencimento</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3"></th>
               </tr>
-            )}
-            {!isLoading && data?.data.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-slate-400">
-                  Nenhuma fatura encontrada.
-                </td>
-              </tr>
-            )}
-            {data?.data.map((invoice) => (
-              <tr key={invoice.id} className="border-t border-slate-100">
-                <td className="px-4 py-2">{invoice.client?.name}</td>
-                <td className="px-4 py-2">
-                  {Number(invoice.amount).toLocaleString('pt-BR', {
-                    style: 'currency',
-                    currency: 'BRL',
-                  })}
-                </td>
-                <td className="px-4 py-2">
-                  {new Date(invoice.due_date).toLocaleDateString('pt-BR')}
-                </td>
-                <td className="px-4 py-2">
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClasses[invoice.status]}`}
-                  >
-                    {statusLabels[invoice.status]}
-                  </span>
-                </td>
-                <td className="px-4 py-2 text-right">
-                  {(invoice.status === 'pending' || invoice.status === 'overdue') && (
-                    <button
-                      onClick={() => handleCheckout(invoice.id)}
-                      disabled={checkoutMutation.isPending}
-                      className="mr-3 text-slate-600 hover:underline disabled:opacity-50"
-                    >
-                      Pagar agora
-                    </button>
-                  )}
-                  <Link
-                    to={`/invoices/${invoice.id}/edit`}
-                    className="mr-3 text-slate-600 hover:underline"
-                  >
-                    Editar
-                  </Link>
-                  {invoice.status !== 'paid' && invoice.status !== 'cancelled' && (
-                    <button
-                      onClick={() => setPendingCancelId(invoice.id)}
-                      className="mr-3 text-slate-600 hover:underline"
-                    >
-                      Cancelar
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setPendingDeleteId(invoice.id)}
-                    className="text-red-600 hover:underline"
-                  >
-                    Excluir
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y divide-ink-100">
+              {isLoading && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-ink-400">
+                    Carregando...
+                  </td>
+                </tr>
+              )}
+              {!isLoading && data?.data.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-14 text-center">
+                    <Receipt className="mx-auto h-8 w-8 text-ink-300" />
+                    <p className="mt-2 text-sm text-ink-400">Nenhuma fatura encontrada.</p>
+                  </td>
+                </tr>
+              )}
+              {data?.data.map((invoice) => (
+                <tr key={invoice.id} className="hover:bg-ink-50/60">
+                  <td className="px-4 py-3 font-medium text-ink-900">{invoice.client?.name}</td>
+                  <td className="px-4 py-3 font-medium text-ink-900">
+                    {Number(invoice.amount).toLocaleString('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL',
+                    })}
+                  </td>
+                  <td className="px-4 py-3 text-ink-600">
+                    {new Date(invoice.due_date).toLocaleDateString('pt-BR')}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge tone={statusTone[invoice.status]}>{statusLabels[invoice.status]}</Badge>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="flex items-center justify-end gap-4">
+                      {(invoice.status === 'pending' || invoice.status === 'overdue') && (
+                        <button
+                          onClick={() => handleCheckout(invoice.id)}
+                          disabled={checkoutMutation.isPending}
+                          className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800 disabled:opacity-50"
+                        >
+                          <CreditCard className="h-3.5 w-3.5" />
+                          Pagar agora
+                        </button>
+                      )}
+                      <Link to={`/invoices/${invoice.id}/edit`} className="text-sm text-ink-500 hover:text-brand-700">
+                        Editar
+                      </Link>
+                      {invoice.status !== 'paid' && invoice.status !== 'cancelled' && (
+                        <button
+                          onClick={() => setPendingCancelId(invoice.id)}
+                          className="text-sm text-ink-500 hover:text-brand-700"
+                        >
+                          Cancelar
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setPendingDeleteId(invoice.id)}
+                        className="text-sm text-red-600 hover:text-red-700"
+                      >
+                        Excluir
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
       {data && data.meta.last_page > 1 && (
         <div className="mt-4 flex items-center gap-2 text-sm">
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<ChevronLeft className="h-3.5 w-3.5" />}
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
-            className="rounded-md border border-slate-300 px-3 py-1 disabled:opacity-40"
           >
             Anterior
-          </button>
-          <span className="text-slate-600">
+          </Button>
+          <span className="text-ink-500">
             Página {data.meta.current_page} de {data.meta.last_page}
           </span>
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={page >= data.meta.last_page}
             onClick={() => setPage((p) => p + 1)}
-            className="rounded-md border border-slate-300 px-3 py-1 disabled:opacity-40"
           >
             Próxima
-          </button>
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Button>
         </div>
       )}
 

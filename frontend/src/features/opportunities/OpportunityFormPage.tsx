@@ -4,6 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate, useParams } from 'react-router-dom'
 import { TextField } from '../../components/TextField'
+import { SelectField } from '../../components/SelectField'
+import { Button } from '../../components/ui/Button'
+import { cardClasses } from '../../components/ui/Card'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useUsers } from '../users/hooks'
 import { useAllClientsForSelect } from '../clients/hooks'
 import { usePipelineStages } from '../pipeline/hooks'
@@ -64,49 +68,27 @@ export function OpportunityFormPage() {
 
   return (
     <div className="max-w-lg">
-      <h1 className="mb-4 text-lg font-semibold text-slate-900">
-        {opportunityId ? 'Editar oportunidade' : 'Nova oportunidade'}
-      </h1>
-      <form onSubmit={handleSubmit(onSubmit)} className="rounded-lg border border-slate-200 bg-white p-6">
+      <PageHeader title={opportunityId ? 'Editar oportunidade' : 'Nova oportunidade'} />
+      <form onSubmit={handleSubmit(onSubmit)} className={cardClasses('p-6')}>
         <TextField label="Título" error={errors.title} {...register('title')} />
 
-        <div className="mb-4">
-          <label htmlFor="client_id" className="block text-sm font-medium text-slate-700 mb-1">
-            Cliente
-          </label>
-          <select
-            id="client_id"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-            {...register('client_id')}
-          >
-            <option value="">Selecione...</option>
-            {clients?.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          {errors.client_id && <p className="mt-1 text-sm text-red-600">{errors.client_id.message}</p>}
-        </div>
+        <SelectField label="Cliente" error={errors.client_id} {...register('client_id')}>
+          <option value="">Selecione...</option>
+          {clients?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </SelectField>
 
-        <div className="mb-4">
-          <label htmlFor="stage_id" className="block text-sm font-medium text-slate-700 mb-1">
-            Estágio do funil
-          </label>
-          <select
-            id="stage_id"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-            {...register('stage_id')}
-          >
-            <option value="">Selecione...</option>
-            {stages?.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-          {errors.stage_id && <p className="mt-1 text-sm text-red-600">{errors.stage_id.message}</p>}
-        </div>
+        <SelectField label="Estágio do funil" error={errors.stage_id} {...register('stage_id')}>
+          <option value="">Selecione...</option>
+          {stages?.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </SelectField>
 
         <TextField label="Origem" error={errors.origin} {...register('origin')} />
         <TextField
@@ -117,39 +99,21 @@ export function OpportunityFormPage() {
           {...register('estimated_value')}
         />
 
-        <div className="mb-4">
-          <label htmlFor="owner_id" className="block text-sm font-medium text-slate-700 mb-1">
-            Responsável
-          </label>
-          <select
-            id="owner_id"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-            {...register('owner_id')}
-          >
-            {users?.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.name}
-              </option>
-            ))}
-          </select>
-          {errors.owner_id && <p className="mt-1 text-sm text-red-600">{errors.owner_id.message}</p>}
-        </div>
+        <SelectField label="Responsável" error={errors.owner_id} {...register('owner_id')}>
+          {users?.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.name}
+            </option>
+          ))}
+        </SelectField>
 
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            disabled={createMutation.isPending || updateMutation.isPending}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-          >
+        <div className="mt-2 flex gap-2">
+          <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
             Salvar
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/leads')}
-            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => navigate('/leads')}>
             Cancelar
-          </button>
+          </Button>
         </div>
       </form>
     </div>

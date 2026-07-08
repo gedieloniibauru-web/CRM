@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { AuthLayout } from '../../components/AuthLayout'
 import { TextField } from '../../components/TextField'
+import { Button } from '../../components/ui/Button'
 import { register as registerUser } from './api'
 import { useAuthStore } from '../../store/auth'
 
@@ -60,16 +61,12 @@ export function RegisterPage() {
         {mutation.isError && (
           <p className="mb-4 text-sm text-red-600">Não foi possível criar a conta.</p>
         )}
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="w-full rounded-md bg-slate-900 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-        >
+        <Button type="submit" disabled={mutation.isPending} className="w-full">
           {mutation.isPending ? 'Criando...' : 'Criar conta'}
-        </button>
+        </Button>
       </form>
-      <div className="mt-4 text-center text-sm text-slate-600">
-        <Link to="/login" className="hover:underline">
+      <div className="mt-5 text-center text-sm text-ink-500">
+        <Link to="/login" className="hover:text-brand-700 hover:underline">
           Já tenho conta
         </Link>
       </div>

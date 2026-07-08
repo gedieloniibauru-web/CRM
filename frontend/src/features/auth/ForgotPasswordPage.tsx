@@ -3,8 +3,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
+import { MailCheck } from 'lucide-react'
 import { AuthLayout } from '../../components/AuthLayout'
 import { TextField } from '../../components/TextField'
+import { Button } from '../../components/ui/Button'
 import { forgotPassword } from './api'
 
 const schema = z.object({
@@ -27,23 +29,20 @@ export function ForgotPasswordPage() {
   return (
     <AuthLayout title="Recuperar senha">
       {mutation.isSuccess ? (
-        <p className="text-sm text-slate-700">
-          Se o e-mail existir em nossa base, enviamos um link de recuperação.
-        </p>
+        <div className="flex items-start gap-3 rounded-lg bg-brand-50 p-4 text-sm text-brand-800">
+          <MailCheck className="mt-0.5 h-5 w-5 shrink-0" />
+          <p>Se o e-mail existir em nossa base, enviamos um link de recuperação.</p>
+        </div>
       ) : (
         <form onSubmit={handleSubmit((data) => mutation.mutate(data))}>
           <TextField label="E-mail" type="email" error={errors.email} {...register('email')} />
-          <button
-            type="submit"
-            disabled={mutation.isPending}
-            className="w-full rounded-md bg-slate-900 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-          >
+          <Button type="submit" disabled={mutation.isPending} className="w-full">
             {mutation.isPending ? 'Enviando...' : 'Enviar link'}
-          </button>
+          </Button>
         </form>
       )}
-      <div className="mt-4 text-center text-sm text-slate-600">
-        <Link to="/login" className="hover:underline">
+      <div className="mt-5 text-center text-sm text-ink-500">
+        <Link to="/login" className="hover:text-brand-700 hover:underline">
           Voltar ao login
         </Link>
       </div>

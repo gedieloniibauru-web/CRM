@@ -7,7 +7,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import { Percent, Wallet, Timer, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useAuthStore } from '../../store/auth'
+import { Card } from '../../components/ui/Card'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useDashboardMetrics } from './hooks'
 
 function formatMonth(month: string) {
@@ -20,12 +23,27 @@ function formatCurrency(value: number) {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
-function KpiCard({ label, value }: { label: string; value: string }) {
+function KpiCard({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string
+  value: string
+  icon: LucideIcon
+}) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="mt-1 text-xl font-semibold text-slate-900">{value}</p>
-    </div>
+    <Card className="min-w-0 p-5">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+          <Icon className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs text-ink-500">{label}</p>
+          <p className="mt-0.5 truncate text-xl font-semibold tracking-tight text-ink-900">{value}</p>
+        </div>
+      </div>
+    </Card>
   )
 }
 
@@ -35,55 +53,77 @@ export function DashboardPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-lg font-semibold text-slate-900">Olá, {user?.name}</h1>
+      <PageHeader title={`Olá, ${user?.name?.split(' ')[0] ?? ''}`} description="Aqui está o panorama da sua operação comercial." />
 
-      {isLoading && <p className="text-sm text-slate-400">Carregando indicadores...</p>}
+      {isLoading && <p className="text-sm text-ink-400">Carregando indicadores...</p>}
 
       {data && (
         <>
-          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <KpiCard label="Taxa de conversão" value={`${data.conversion_rate}%`} />
-            <KpiCard label="Ticket médio" value={formatCurrency(data.average_ticket)} />
+          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <KpiCard label="Taxa de conversão" value={`${data.conversion_rate}%`} icon={Percent} />
+            <KpiCard label="Ticket médio" value={formatCurrency(data.average_ticket)} icon={Wallet} />
             <KpiCard
               label="Tempo médio de fechamento"
               value={data.average_closing_days !== null ? `${data.average_closing_days} dias` : '—'}
+              icon={Timer}
             />
-            <KpiCard label="Faturamento (6 meses)" value={formatCurrency(data.total_revenue_period)} />
+            <KpiCard
+              label="Faturamento (6 meses)"
+              value={formatCurrency(data.total_revenue_period)}
+              icon={TrendingUp}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="mb-3 text-sm font-semibold text-slate-900">Faturamento por mês</h2>
+            <Card className="p-5">
+              <h2 className="mb-4 text-sm font-semibold text-ink-900">Faturamento por mês</h2>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.revenue_by_month}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="month" tickFormatter={formatMonth} fontSize={12} />
-                    <YAxis fontSize={12} width={40} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                    <XAxis
+                      dataKey="month"
+                      tickFormatter={formatMonth}
+                      fontSize={12}
+                      stroke="#94a3b8"
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis fontSize={12} width={40} stroke="#94a3b8" tickLine={false} axisLine={false} />
                     <Tooltip
+                      cursor={{ fill: '#f1f5f9' }}
+                      contentStyle={{ borderRadius: 8, borderColor: '#e2e8f0', fontSize: 13 }}
                       formatter={(value: number) => formatCurrency(value)}
                       labelFormatter={formatMonth}
                     />
-                    <Bar dataKey="total" fill="#0f172a" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="total" fill="#059669" radius={[6, 6, 0, 0]} maxBarSize={40} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </Card>
 
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="mb-3 text-sm font-semibold text-slate-900">Oportunidades por estágio</h2>
+            <Card className="p-5">
+              <h2 className="mb-4 text-sm font-semibold text-ink-900">Oportunidades por estágio</h2>
               <div className="h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data.opportunities_by_stage} layout="vertical">
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                    <XAxis type="number" fontSize={12} allowDecimals={false} />
-                    <YAxis dataKey="stage" type="category" fontSize={12} width={90} />
-                    <Tooltip />
-                    <Bar dataKey="count" fill="#0f172a" radius={[0, 4, 4, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
+                    <XAxis type="number" fontSize={12} allowDecimals={false} stroke="#94a3b8" tickLine={false} axisLine={false} />
+                    <YAxis
+                      dataKey="stage"
+                      type="category"
+                      fontSize={12}
+                      width={90}
+                      stroke="#94a3b8"
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip cursor={{ fill: '#f1f5f9' }} contentStyle={{ borderRadius: 8, borderColor: '#e2e8f0', fontSize: 13 }} />
+                    <Bar dataKey="count" fill="#059669" radius={[0, 6, 6, 0]} maxBarSize={24} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </Card>
           </div>
         </>
       )}

@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import { AuthLayout } from '../../components/AuthLayout'
 import { TextField } from '../../components/TextField'
+import { Button } from '../../components/ui/Button'
 import { login } from './api'
 import { useAuthStore } from '../../store/auth'
 
@@ -45,19 +46,15 @@ export function LoginPage() {
         {mutation.isError && (
           <p className="mb-4 text-sm text-red-600">Credenciais inválidas.</p>
         )}
-        <button
-          type="submit"
-          disabled={mutation.isPending}
-          className="w-full rounded-md bg-slate-900 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-        >
+        <Button type="submit" disabled={mutation.isPending} className="w-full">
           {mutation.isPending ? 'Entrando...' : 'Entrar'}
-        </button>
+        </Button>
       </form>
-      <div className="mt-4 flex justify-between text-sm text-slate-600">
-        <Link to="/forgot-password" className="hover:underline">
+      <div className="mt-5 flex justify-between text-sm text-ink-500">
+        <Link to="/forgot-password" className="hover:text-brand-700 hover:underline">
           Esqueci minha senha
         </Link>
-        <Link to="/register" className="hover:underline">
+        <Link to="/register" className="hover:text-brand-700 hover:underline">
           Criar conta
         </Link>
       </div>

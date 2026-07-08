@@ -4,6 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate, useParams } from 'react-router-dom'
 import { TextField } from '../../components/TextField'
+import { SelectField } from '../../components/SelectField'
+import { Button } from '../../components/ui/Button'
+import { cardClasses } from '../../components/ui/Card'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { useAllClientsForSelect } from '../clients/hooks'
 import { useOpportunitiesByClient } from '../opportunities/hooks'
 import { useCreateInvoice, useInvoice, useUpdateInvoice } from './hooks'
@@ -68,46 +72,25 @@ export function InvoiceFormPage() {
 
   return (
     <div className="max-w-lg">
-      <h1 className="mb-4 text-lg font-semibold text-slate-900">
-        {invoiceId ? 'Editar fatura' : 'Nova fatura'}
-      </h1>
-      <form onSubmit={handleSubmit(onSubmit)} className="rounded-lg border border-slate-200 bg-white p-6">
-        <div className="mb-4">
-          <label htmlFor="client_id" className="block text-sm font-medium text-slate-700 mb-1">
-            Cliente
-          </label>
-          <select
-            id="client_id"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-            {...register('client_id')}
-          >
-            <option value="">Selecione...</option>
-            {clients?.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-          {errors.client_id && <p className="mt-1 text-sm text-red-600">{errors.client_id.message}</p>}
-        </div>
+      <PageHeader title={invoiceId ? 'Editar fatura' : 'Nova fatura'} />
+      <form onSubmit={handleSubmit(onSubmit)} className={cardClasses('p-6')}>
+        <SelectField label="Cliente" error={errors.client_id} {...register('client_id')}>
+          <option value="">Selecione...</option>
+          {clients?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </SelectField>
 
-        <div className="mb-4">
-          <label htmlFor="opportunity_id" className="block text-sm font-medium text-slate-700 mb-1">
-            Oportunidade (opcional)
-          </label>
-          <select
-            id="opportunity_id"
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
-            {...register('opportunity_id')}
-          >
-            <option value="">Sem oportunidade vinculada</option>
-            {opportunities?.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.title}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField label="Oportunidade (opcional)" {...register('opportunity_id')}>
+          <option value="">Sem oportunidade vinculada</option>
+          {opportunities?.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.title}
+            </option>
+          ))}
+        </SelectField>
 
         <TextField
           label="Valor (R$)"
@@ -118,21 +101,13 @@ export function InvoiceFormPage() {
         />
         <TextField label="Vencimento" type="date" error={errors.due_date} {...register('due_date')} />
 
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            disabled={createMutation.isPending || updateMutation.isPending}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-          >
+        <div className="mt-2 flex gap-2">
+          <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
             Salvar
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/invoices')}
-            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => navigate('/invoices')}>
             Cancelar
-          </button>
+          </Button>
         </div>
       </form>
     </div>
